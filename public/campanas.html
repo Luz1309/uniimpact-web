@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campañas – UNIIMPACT</title>
+<link rel="stylesheet" href="/css/styles.css">
+<style>
+  .page-header { background: var(--green-dark); padding: 6rem 4rem 3.5rem; margin-top: 72px; }
+  .page-header h1 { font-family: 'Syne', sans-serif; font-size: 2.4rem; font-weight: 800; color: var(--white); }
+  .page-header p { color: rgba(255,255,255,0.55); margin-top: 0.5rem; }
+  .filters { padding: 1.5rem 4rem; background: var(--cream-dark); display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; border-bottom: 1px solid rgba(0,0,0,0.07); }
+  .filter-btn { padding: 0.45rem 1.1rem; border-radius: 2rem; border: 1.5px solid rgba(0,0,0,0.12); background: none; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .filter-btn.active, .filter-btn:hover { background: var(--green-dark); color: white; border-color: var(--green-dark); }
+  .camps-wrap { padding: 3rem 4rem; }
+  .camps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.5rem; }
+  .camp-card { background: var(--white); border-radius: 1rem; border: 1px solid rgba(0,0,0,0.07); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+  .camp-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(26,61,43,0.1); }
+  .camp-img { height: 190px; background: var(--green-mid); position: relative; overflow: hidden; }
+  .camp-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
+  .camp-body { padding: 1.4rem; }
+  .camp-body h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--green-dark); margin-bottom: 0.5rem; }
+  .camp-body p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+  .camp-meta { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.6rem; }
+  .camp-meta strong { color: var(--green-mid); }
+  .camp-actions { display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+
+  /* Donate Modal */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 1rem; padding: 2rem; max-width: 420px; width: 90%; }
+  .modal h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--green-dark); margin-bottom: 1.5rem; }
+  .amount-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.5rem; margin-bottom: 1rem; }
+  .amount-btn { padding: 0.65rem; border: 1.5px solid rgba(0,0,0,0.12); border-radius: 0.5rem; background: none; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .amount-btn.selected, .amount-btn:hover { border-color: var(--green-accent); background: rgba(76,175,120,0.08); color: var(--green-mid); }
+
+  @media(max-width:768px) { .page-header{padding:5rem 1.5rem 2.5rem;} .filters{padding:1rem 1.5rem;} .camps-wrap{padding:2rem 1.5rem;} }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">UNI<span>IMPACT</span></a>
+  <ul class="nav-links"><li><a href="/campanas" class="active">Campañas</a></li></ul>
+  <div id="nav-actions">
+    <a href="/login" class="btn btn-outline btn-sm" style="margin-right:0.5rem">Iniciar sesión</a>
+    <a href="/registro" class="nav-cta">Registrarse</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="section-tag" style="color:var(--green-light)">Todas las campañas</div>
+  <h1>Apoya el cambio que quieres ver</h1>
+  <p>Selecciona una campaña y haz tu donación. Cada peso cuenta.</p>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterCamps('', this)">Todas</button>
+  <button class="filter-btn" onclick="filterCamps('ambiental', this)">🌳 Ambiental</button>
+  <button class="filter-btn" onclick="filterCamps('caridad', this)">❤️ Caridad</button>
+  <button class="filter-btn" onclick="filterCamps('educacion', this)">📚 Educación</button>
+  <button class="filter-btn" onclick="filterCamps('social', this)">🤝 Social</button>
+  <button class="filter-btn" onclick="filterCamps('salud', this)">🏥 Salud</button>
+</div>
+
+<section class="camps-wrap">
+  <div class="camps-grid" id="camps-grid">
+    <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted)">Cargando campañas...</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">UNI<span>IMPACT</span></div>
+  <div class="footer-links"><a href="/">Inicio</a><a href="/login">Iniciar sesión</a><a href="/registro">Registro</a></div>
+  <div class="footer-copy">© 2025 UNIIMPACT</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="donate-modal">
+  <div class="modal">
+    <h3 id="modal-title">Donar a campaña</h3>
+    <div id="modal-alert"></div>
+    <div class="form-group">
+      <label>Monto (MXN)</label>
+      <div class="amount-grid">
+        <button class="amount-btn" onclick="selectAmt(50)">$50</button>
+        <button class="amount-btn" onclick="selectAmt(100)">$100</button>
+        <button class="amount-btn" onclick="selectAmt(250)">$250</button>
+        <button class="amount-btn" onclick="selectAmt(500)">$500</button>
+        <button class="amount-btn" onclick="selectAmt(1000)">$1,000</button>
+        <button class="amount-btn" onclick="selectAmt(2500)">$2,500</button>
+      </div>
+      <input type="number" id="d-monto" placeholder="O escribe un monto..." min="10">
+    </div>
+    <div class="form-group">
+      <label>Mensaje (opcional)</label>
+      <textarea id="d-mensaje" style="min-height:70px" placeholder="Deja un mensaje de apoyo..."></textarea>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem">
+      💡 <a href="/registro" style="color:var(--green-mid);font-weight:500">Crea una cuenta</a> para llevar el seguimiento de tus donaciones.
+    </p>
+    <div style="display:flex;gap:1rem">
+      <button class="btn btn-primary" onclick="submitDonation()">Donar ahora</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const catMap = { ambiental:'badge-green', caridad:'badge-amber', educacion:'badge-blue', social:'badge-green', salud:'badge-blue' };
+const imgs = [
+  'https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=600&q=75',
+  'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600&q=75',
+  'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600&q=75',
+  'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=600&q=75'
+];
+let allCamps = []; let currentCampId = null;
+
+async function loadCamps(cat='') {
+  const grid = document.getElementById('camps-grid');
+  let url = '/api/campanas?estado=activa';
+  if (cat) url += `&categoria=${cat}`;
+  try {
+    const res = await fetch(url); const data = await res.json();
+    if (!data.ok || !data.campanas.length) { grid.innerHTML = '<p style="padding:3rem;color:var(--text-muted)">No hay campañas en esta categoría.</p>'; return; }
+    allCamps = data.campanas;
+    grid.innerHTML = data.campanas.map((c, i) => {
+      const pct = c.meta_donacion > 0 ? Math.min(100, Math.round(c.total_recaudado / c.meta_donacion * 100)) : 0;
+      return `<div class="camp-card reveal" id="camp-${c.id}">
+        <div class="camp-img"><img src="${imgs[i%imgs.length]}" alt="${c.titulo}" loading="lazy">
+          <span class="badge ${catMap[c.categoria]||'badge-green'}" style="position:absolute;top:1rem;left:1rem">${c.categoria}</span>
+          ${c.destacada ? '<span class="badge badge-amber" style="position:absolute;top:1rem;right:1rem">⭐ Destacada</span>' : ''}
+        </div>
+        <div class="camp-body">
+          <h3>${c.titulo}</h3>
+          <p>${c.descripcion_corta || ''}</p>
+          <div class="camp-meta"><span>Recaudado: <strong>$${Number(c.total_recaudado).toLocaleString('es-MX')}</strong></span><span style="color:var(--text-muted)">${pct}%</span></div>
+          <div class="progress" style="margin-bottom:0.75rem"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="camp-actions">
+            <span style="font-size:0.78rem;color:var(--text-muted)">Meta: $${Number(c.meta_donacion).toLocaleString('es-MX')}</span>
+            <button class="btn btn-primary btn-sm" onclick="openModal(${c.id},'${c.titulo}')">Donar →</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    // Anchor scroll
+    const hash = location.hash.replace('#','');
+    if (hash) { const el = document.getElementById('camp-'+hash); if(el) el.scrollIntoView({behavior:'smooth'}); }
+    revealAll();
+  } catch(e) { grid.innerHTML = '<p style="padding:3rem;color:var(--text-muted)">Error cargando campañas.</p>'; }
+}
+
+function filterCamps(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); loadCamps(cat);
+}
+
+function openModal(id, title) { currentCampId = id; document.getElementById('modal-title').textContent = 'Donar: ' + title; document.getElementById('donate-modal').classList.add('open'); }
+function closeModal() { document.getElementById('donate-modal').classList.remove('open'); }
+function selectAmt(v) { document.getElementById('d-monto').value = v; document.querySelectorAll('.amount-btn').forEach(b=>b.classList.remove('selected')); event.target.classList.add('selected'); }
+
+async function submitDonation() {
+  const monto = parseFloat(document.getElementById('d-monto').value);
+  const mensaje = document.getElementById('d-mensaje').value;
+  if (!monto || monto < 10) { document.getElementById('modal-alert').innerHTML = '<div class="alert alert-error">El monto mínimo es $10</div>'; return; }
+  try {
+    const res = await fetch('/api/donar-publico', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({campana_id: currentCampId, monto, mensaje}) });
+    const data = await res.json();
+    if (data.ok) { closeModal(); showToast(data.msg); setTimeout(()=>loadCamps(), 1000); }
+    else { document.getElementById('modal-alert').innerHTML = `<div class="alert alert-error">${data.msg}</div>`; }
+  } catch(e) { document.getElementById('modal-alert').innerHTML = '<div class="alert alert-error">Error de conexión</div>'; }
+}
+
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.className='show'; setTimeout(()=>t.className='',3500); }
+function revealAll() { const ro = new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');ro.unobserve(x.target);}}),{threshold:0.1}); document.querySelectorAll('.reveal').forEach(el=>ro.observe(el)); }
+document.getElementById('donate-modal').addEventListener('click', function(e){if(e.target===this)closeModal();});
+
+loadCamps();
+</script>
+</body>
+</html>

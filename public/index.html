@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNIIMPACT – Agencia de Impacto Social</title>
+<link rel="stylesheet" href="/css/styles.css">
+<style>
+  .hero { min-height: 100vh; background: var(--green-dark); display: grid; grid-template-columns: 1fr 1fr; padding-top: 72px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -150px; right: -150px; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(76,175,120,0.15) 0%, transparent 70%); }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 4rem 3rem 4rem 4rem; position: relative; z-index: 2; }
+  .hero-tag { display: inline-block; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--green-accent); border: 1px solid rgba(76,175,120,0.4); padding: 0.4rem 1rem; border-radius: 2rem; margin-bottom: 1.5rem; width: fit-content; animation: fadeUp 0.8s ease both; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.5rem, 4.5vw, 3.8rem); font-weight: 800; line-height: 1.05; color: var(--white); letter-spacing: -0.03em; animation: fadeUp 0.8s 0.1s ease both; }
+  .hero h1 em { color: var(--green-accent); font-style: normal; }
+  .hero-sub { margin-top: 1.2rem; font-size: 1rem; line-height: 1.75; color: rgba(255,255,255,0.6); max-width: 440px; animation: fadeUp 0.8s 0.2s ease both; }
+  .hero-btns { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; animation: fadeUp 0.8s 0.3s ease both; }
+  .hero-right { overflow: hidden; position: relative; }
+  .hero-right img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6) saturate(0.85); }
+  .hero-right-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(26,61,43,0.4) 0%, transparent 60%); }
+
+  .stats-bar { background: var(--cream-dark); display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid rgba(0,0,0,0.07); }
+  .stat-item { padding: 2.2rem 1.5rem; text-align: center; border-right: 1px solid rgba(0,0,0,0.07); }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--green-mid); letter-spacing: -0.04em; }
+  .stat-lbl { margin-top: 0.3rem; font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .campaigns-section { padding: 5rem 4rem; }
+  .campaigns-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2.5rem; }
+  .campaigns-header h2 { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--green-dark); }
+  .campaigns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .camp-card { background: var(--white); border-radius: 1rem; border: 1px solid rgba(0,0,0,0.07); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+  .camp-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(26,61,43,0.1); }
+  .camp-img { height: 170px; background: var(--green-mid); position: relative; overflow: hidden; }
+  .camp-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
+  .camp-body { padding: 1.4rem; }
+  .camp-body h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--green-dark); margin-bottom: 0.5rem; }
+  .camp-body p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+  .camp-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; font-size: 0.8rem; }
+  .camp-meta strong { color: var(--green-mid); }
+  .camp-footer { display: flex; align-items: center; justify-content: space-between; }
+
+  .cta-register { background: var(--green-dark); padding: 5rem 4rem; display: flex; align-items: center; justify-content: space-between; gap: 3rem; }
+  .cta-register h2 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--white); max-width: 500px; line-height: 1.25; }
+  .cta-register p { color: rgba(255,255,255,0.55); margin-top: 0.5rem; font-size: 0.9rem; }
+  .cta-register-btns { display: flex; gap: 1rem; flex-shrink: 0; flex-wrap: wrap; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+  #msg-banner { display:none; padding: 0.7rem 4rem; background: rgba(76,175,120,0.15); color: var(--green-mid); font-size: 0.88rem; text-align: center; border-bottom: 1px solid rgba(76,175,120,0.2); }
+
+  @media(max-width:768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { height: 260px; }
+    .hero-left { padding: 3rem 1.5rem; }
+    .stats-bar { grid-template-columns: repeat(2,1fr); }
+    .campaigns-section { padding: 3rem 1.5rem; }
+    .campaigns-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .cta-register { flex-direction: column; padding: 3rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="msg-banner"></div>
+
+<nav>
+  <a href="/" class="nav-logo">UNI<span>IMPACT</span></a>
+  <ul class="nav-links">
+    <li><a href="/campanas">Campañas</a></li>
+    <li><a href="#como">¿Cómo funciona?</a></li>
+  </ul>
+  <div class="nav-user" id="nav-actions">
+    <a href="/login" class="btn btn-outline btn-sm">Iniciar sesión</a>
+    <a href="/registro" class="nav-cta">Registrarse</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Impacto social &amp; ambiental</div>
+    <h1>Juntos construimos un <em>mundo mejor</em></h1>
+    <p class="hero-sub">Campañas, proyectos de caridad y donaciones que generan cambio real y medible en comunidades y el planeta.</p>
+    <div class="hero-btns">
+      <a href="/campanas" class="btn btn-accent">Ver campañas</a>
+      <a href="/registro" class="btn btn-outline" style="border-color:rgba(255,255,255,0.4);color:white;">Únete gratis</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=900&q=80" alt="Impacto social">
+    <div class="hero-right-overlay"></div>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num" id="s1">0</div><div class="stat-lbl">Proyectos activos</div></div>
+  <div class="stat-item"><div class="stat-num" id="s2">0</div><div class="stat-lbl">Beneficiarios</div></div>
+  <div class="stat-item"><div class="stat-num" id="s3">0</div><div class="stat-lbl">Voluntarios</div></div>
+  <div class="stat-item"><div class="stat-num" id="s4">0</div><div class="stat-lbl">Años de impacto</div></div>
+</div>
+
+<section class="campaigns-section">
+  <div class="campaigns-header reveal">
+    <div>
+      <div class="section-tag">Campañas activas</div>
+      <h2>Apoya una causa hoy</h2>
+    </div>
+    <a href="/campanas" class="btn btn-outline btn-sm">Ver todas →</a>
+  </div>
+  <div class="campaigns-grid" id="campaigns-grid">
+    <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--text-muted);">Cargando campañas...</div>
+  </div>
+</section>
+
+<section class="cta-register" id="como">
+  <div>
+    <h2>Regístrate y accede a mucho más</h2>
+    <p>Los miembros registrados pueden participar en proyectos exclusivos, hacer seguimiento a sus donaciones y acceder a su panel personal.</p>
+  </div>
+  <div class="cta-register-btns">
+    <a href="/registro" class="btn btn-accent">Crear cuenta gratis</a>
+    <a href="/login" class="btn btn-outline" style="border-color:rgba(255,255,255,0.3);color:white;">Ya tengo cuenta</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">UNI<span>IMPACT</span></div>
+  <div class="footer-links">
+    <a href="/campanas">Campañas</a>
+    <a href="/login">Iniciar sesión</a>
+    <a href="/registro">Registro</a>
+  </div>
+  <div class="footer-copy">© 2025 UNIIMPACT</div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+// Mensaje de URL
+const params = new URLSearchParams(location.search);
+const msg = params.get('msg');
+if (msg) { const b = document.getElementById('msg-banner'); b.textContent = msg; b.style.display = 'block'; }
+
+// Counter animation
+function animateCount(el, target, suffix='') {
+  let cur = 0; const step = target / 50;
+  const t = setInterval(() => {
+    cur += step;
+    if (cur >= target) { cur = target; clearInterval(t); }
+    el.textContent = Math.floor(cur) + suffix;
+  }, 30);
+}
+
+const obs = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) {
+    animateCount(document.getElementById('s1'), 12);
+    animateCount(document.getElementById('s2'), 50, 'K+');
+    animateCount(document.getElementById('s3'), 320);
+    animateCount(document.getElementById('s4'), 8);
+    obs.disconnect();
+  }
+}, { threshold: 0.3 });
+obs.observe(document.querySelector('.stats-bar'));
+
+// Cargar campañas
+async function loadCampaigns() {
+  const grid = document.getElementById('campaigns-grid');
+  try {
+    const res = await fetch('/api/campanas?estado=activa');
+    const data = await res.json();
+    if (!data.ok || !data.campanas.length) { grid.innerHTML = '<p style="padding:2rem;color:var(--text-muted)">No hay campañas activas.</p>'; return; }
+    const imgs = [
+      'https://images.unsplash.com/photo-1497250681960-ef046c08a56e?w=600&q=75',
+      'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600&q=75',
+      'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600&q=75',
+      'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=600&q=75'
+    ];
+    grid.innerHTML = data.campanas.slice(0,4).map((c, i) => {
+      const pct = c.meta_donacion > 0 ? Math.min(100, Math.round(c.total_recaudado / c.meta_donacion * 100)) : 0;
+      const catMap = { ambiental: 'badge-green', caridad: 'badge-amber', educacion: 'badge-blue', social: 'badge-green', salud: 'badge-blue' };
+      return `<div class="camp-card reveal">
+        <div class="camp-img"><img src="${imgs[i % imgs.length]}" alt="${c.titulo}" loading="lazy"><span class="badge ${catMap[c.categoria]||'badge-green'}" style="position:absolute;top:1rem;left:1rem">${c.categoria}</span></div>
+        <div class="camp-body">
+          <h3>${c.titulo}</h3>
+          <p>${c.descripcion_corta || ''}</p>
+          <div class="camp-meta">
+            <span>Recaudado: <strong>$${Number(c.total_recaudado).toLocaleString('es-MX')}</strong></span>
+            <span style="color:var(--text-muted)">${pct}%</span>
+          </div>
+          <div class="progress" style="margin-bottom:1rem"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="camp-footer">
+            <span style="font-size:0.78rem;color:var(--text-muted)">Meta: $${Number(c.meta_donacion).toLocaleString('es-MX')}</span>
+            <a href="/campanas#${c.id}" class="btn btn-primary btn-sm">Donar</a>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    revealAll();
+  } catch(e) { grid.innerHTML = '<p style="padding:2rem;color:var(--text-muted)">Error cargando campañas.</p>'; }
+}
+loadCampaigns();
+
+// Reveal
+function revealAll() {
+  const ro = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); ro.unobserve(e.target); } }), { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+}
+revealAll();
+</script>
+</body>
+</html>

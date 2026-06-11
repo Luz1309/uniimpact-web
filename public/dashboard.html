@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Panel – UNIIMPACT</title>
+<link rel="stylesheet" href="/css/styles.css">
+<style>
+  body { background: var(--cream-dark); }
+  .dash-layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; padding-top: 72px; }
+
+  /* SIDEBAR */
+  .sidebar { background: var(--white); border-right: 1px solid rgba(0,0,0,0.07); position: fixed; top: 72px; left: 0; bottom: 0; width: 240px; overflow-y: auto; padding: 2rem 0; display: flex; flex-direction: column; }
+  .sidebar-user { padding: 0 1.5rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.06); margin-bottom: 1rem; }
+  .sidebar-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--green-mid); color: white; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .sidebar-name { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--green-dark); font-size: 0.95rem; }
+  .sidebar-email { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.1rem; }
+  .sidebar-nav { list-style: none; flex: 1; }
+  .sidebar-nav li a { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.5rem; color: var(--text-muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: background 0.15s, color 0.15s; border-left: 3px solid transparent; }
+  .sidebar-nav li a:hover { background: rgba(76,175,120,0.06); color: var(--green-dark); }
+  .sidebar-nav li a.active { background: rgba(76,175,120,0.1); color: var(--green-mid); border-left-color: var(--green-accent); }
+  .sidebar-nav li a .icon { font-size: 1rem; width: 20px; text-align: center; }
+  .sidebar-logout { padding: 1.5rem; border-top: 1px solid rgba(0,0,0,0.06); margin-top: auto; }
+  .sidebar-logout a { font-size: 0.82rem; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+  .sidebar-logout a:hover { color: var(--danger); }
+
+  /* MAIN */
+  .dash-main { margin-left: 240px; padding: 2.5rem 3rem; }
+  .dash-header { margin-bottom: 2rem; }
+  .dash-header h1 { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--green-dark); }
+  .dash-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid rgba(0,0,0,0.07); margin-bottom: 2rem; }
+  .tab-btn { background: none; border: none; padding: 0.75rem 1.5rem; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color 0.2s, border-color 0.2s; }
+  .tab-btn.active { color: var(--green-mid); border-bottom-color: var(--green-accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* METRIC CARDS */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .metric { background: var(--white); border-radius: 0.75rem; padding: 1.2rem 1.4rem; border: 1px solid rgba(0,0,0,0.06); }
+  .metric-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .metric-value { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--green-dark); }
+  .metric-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+  /* TABLE */
+  .table-wrap { background: var(--white); border-radius: 0.75rem; border: 1px solid rgba(0,0,0,0.06); overflow: hidden; }
+  .table-wrap table { width: 100%; border-collapse: collapse; }
+  .table-wrap thead tr { background: rgba(0,0,0,0.025); }
+  .table-wrap th { padding: 0.85rem 1.2rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; }
+  .table-wrap td { padding: 1rem 1.2rem; font-size: 0.87rem; border-top: 1px solid rgba(0,0,0,0.05); color: var(--charcoal); }
+  .table-wrap tr:hover td { background: rgba(76,175,120,0.03); }
+
+  /* PROJECTS GRID */
+  .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; }
+  .proj-card { background: var(--white); border-radius: 1rem; border: 1px solid rgba(0,0,0,0.07); padding: 1.5rem; }
+  .proj-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: var(--green-dark); margin-bottom: 0.5rem; }
+  .proj-card p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+  .proj-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; }
+
+  /* DONATE MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 1rem; padding: 2rem; max-width: 420px; width: 90%; }
+  .modal h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: var(--green-dark); margin-bottom: 1.5rem; }
+  .amount-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+  .amount-btn { padding: 0.65rem; border: 1.5px solid rgba(0,0,0,0.12); border-radius: 0.5rem; background: none; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .amount-btn.selected, .amount-btn:hover { border-color: var(--green-accent); background: rgba(76,175,120,0.08); color: var(--green-mid); }
+
+  /* PROFILE FORM */
+  .profile-card { background: var(--white); border-radius: 1rem; border: 1px solid rgba(0,0,0,0.07); padding: 2rem; max-width: 520px; }
+
+  @media(max-width:900px) {
+    .dash-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .dash-main { margin-left: 0; padding: 2rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">UNI<span>IMPACT</span></a>
+  <ul class="nav-links">
+    <li><a href="/campanas">Campañas</a></li>
+  </ul>
+  <div class="nav-user">
+    <div class="nav-avatar" id="nav-avatar">...</div>
+    <a href="/logout" class="btn btn-outline btn-sm">Salir</a>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sb-avatar">...</div>
+      <div class="sidebar-name" id="sb-name">Cargando...</div>
+      <div class="sidebar-email" id="sb-email"></div>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="active" onclick="showTab('resumen',this)"><span class="icon">🏠</span> Resumen</a></li>
+      <li><a href="#" onclick="showTab('donaciones',this)"><span class="icon">💚</span> Mis donaciones</a></li>
+      <li><a href="#" onclick="showTab('proyectos',this)"><span class="icon">🌱</span> Proyectos</a></li>
+      <li><a href="#" onclick="showTab('perfil',this)"><span class="icon">👤</span> Mi perfil</a></li>
+      <li><a href="/campanas"><span class="icon">📢</span> Explorar campañas</a></li>
+    </ul>
+    <div class="sidebar-logout"><a href="/logout">🚪 Cerrar sesión</a></div>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <h1 id="welcome-msg">Panel personal</h1>
+      <p>Gestiona tus donaciones, proyectos y perfil desde aquí.</p>
+    </div>
+
+    <!-- TAB: RESUMEN -->
+    <div class="tab-panel active" id="tab-resumen">
+      <div class="metrics" id="metrics-grid">
+        <div class="metric"><div class="metric-label">Total donado</div><div class="metric-value" id="m-total">$0</div><div class="metric-sub">MXN acumulado</div></div>
+        <div class="metric"><div class="metric-label">Donaciones</div><div class="metric-value" id="m-donaciones">0</div><div class="metric-sub">transacciones</div></div>
+        <div class="metric"><div class="metric-label">Proyectos</div><div class="metric-value" id="m-proyectos">0</div><div class="metric-sub">activos</div></div>
+        <div class="metric"><div class="metric-label">Miembro desde</div><div class="metric-value" id="m-fecha" style="font-size:1.1rem">–</div></div>
+      </div>
+      <h3 style="font-family:'Syne',sans-serif;color:var(--green-dark);margin-bottom:1rem">Últimas donaciones</h3>
+      <div class="table-wrap" id="recent-donations-table"></div>
+    </div>
+
+    <!-- TAB: DONACIONES -->
+    <div class="tab-panel" id="tab-donaciones">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+        <h2 style="font-family:'Syne',sans-serif;color:var(--green-dark)">Mis donaciones</h2>
+        <button class="btn btn-accent btn-sm" onclick="openDonateModal()">+ Nueva donación</button>
+      </div>
+      <div class="table-wrap" id="full-donations-table"></div>
+    </div>
+
+    <!-- TAB: PROYECTOS -->
+    <div class="tab-panel" id="tab-proyectos">
+      <h2 style="font-family:'Syne',sans-serif;color:var(--green-dark);margin-bottom:0.5rem">Proyectos disponibles</h2>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1.5rem">Únete a proyectos sociales y ambientales activos.</p>
+      <div class="proj-grid" id="proyectos-grid"></div>
+    </div>
+
+    <!-- TAB: PERFIL -->
+    <div class="tab-panel" id="tab-perfil">
+      <h2 style="font-family:'Syne',sans-serif;color:var(--green-dark);margin-bottom:1.5rem">Mi perfil</h2>
+      <div class="profile-card">
+        <div id="profile-alert"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Nombre</label><input type="text" id="p-nombre"></div>
+          <div class="form-group"><label>Ciudad</label><input type="text" id="p-ciudad"></div>
+        </div>
+        <div class="form-group"><label>Correo electrónico</label><input type="email" id="p-email" disabled style="opacity:0.6;cursor:not-allowed"></div>
+        <div class="form-group"><label>Teléfono</label><input type="tel" id="p-telefono"></div>
+        <button class="btn btn-primary" onclick="saveProfile()">Guardar cambios</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL DONAR -->
+<div class="modal-overlay" id="donate-modal">
+  <div class="modal">
+    <h3>Hacer una donación</h3>
+    <div id="modal-alert"></div>
+    <div class="form-group">
+      <label>Campaña</label>
+      <select id="d-campana"></select>
+    </div>
+    <div class="form-group">
+      <label>Monto (MXN)</label>
+      <div class="amount-grid">
+        <button class="amount-btn" onclick="selectAmount(100)">$100</button>
+        <button class="amount-btn" onclick="selectAmount(250)">$250</button>
+        <button class="amount-btn" onclick="selectAmount(500)">$500</button>
+        <button class="amount-btn" onclick="selectAmount(1000)">$1,000</button>
+        <button class="amount-btn" onclick="selectAmount(2500)">$2,500</button>
+        <button class="amount-btn" onclick="selectAmount(5000)">$5,000</button>
+      </div>
+      <input type="number" id="d-monto" placeholder="O escribe un monto..." min="10">
+    </div>
+    <div class="form-group">
+      <label>Mensaje (opcional)</label>
+      <textarea id="d-mensaje" style="min-height:70px" placeholder="Deja un mensaje de apoyo..."></textarea>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem">
+      <input type="checkbox" id="d-anonima" style="width:auto">
+      <label for="d-anonima" style="font-size:0.85rem;color:var(--text-muted);text-transform:none;letter-spacing:0">Donar de forma anónima</label>
+    </div>
+    <div style="display:flex;gap:1rem">
+      <button class="btn btn-primary" onclick="submitDonation()">Donar ahora</button>
+      <button class="btn btn-outline" onclick="closeDonateModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let dashData = null;
+
+async function loadDashboard() {
+  try {
+    const res = await fetch('/api/dashboard');
+    if (res.status === 401 || res.redirected) { window.location.href = '/login'; return; }
+    const data = await res.json();
+    if (!data.ok) { window.location.href = '/login'; return; }
+    dashData = data;
+    renderDashboard(data);
+  } catch(e) { window.location.href = '/login'; }
+}
+
+function renderDashboard(data) {
+  const u = data.usuario;
+  const initials = u.nombre.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+
+  document.getElementById('nav-avatar').textContent = initials;
+  document.getElementById('sb-avatar').textContent = initials;
+  document.getElementById('sb-name').textContent = u.nombre;
+  document.getElementById('sb-email').textContent = u.email;
+  document.getElementById('welcome-msg').textContent = `Hola, ${u.nombre.split(' ')[0]} 👋`;
+
+  // Metrics
+  document.getElementById('m-total').textContent = '$' + Number(data.totalDonado).toLocaleString('es-MX');
+  document.getElementById('m-donaciones').textContent = data.donaciones.length;
+  document.getElementById('m-proyectos').textContent = data.proyectos.length;
+  document.getElementById('m-fecha').textContent = new Date(u.created_at).toLocaleDateString('es-MX', {month:'short', year:'numeric'});
+
+  // Tables
+  renderDonationsTable(data.donaciones, 'recent-donations-table', 5);
+  renderDonationsTable(data.donaciones, 'full-donations-table');
+
+  // Projects
+  renderProjects(data.todosProyectos, data.proyectos);
+
+  // Profile
+  document.getElementById('p-nombre').value = u.nombre;
+  document.getElementById('p-email').value = u.email;
+  document.getElementById('p-telefono').value = u.telefono || '';
+  document.getElementById('p-ciudad').value = u.ciudad || '';
+
+  // Donate modal campaigns
+  loadCampaignsForModal();
+}
+
+function renderDonationsTable(donaciones, targetId, limit=null) {
+  const el = document.getElementById(targetId);
+  const items = limit ? donaciones.slice(0, limit) : donaciones;
+  if (!items.length) { el.innerHTML = '<p style="padding:1.5rem;color:var(--text-muted);font-size:0.88rem">Sin donaciones registradas. <a href="#" onclick="openDonateModal();return false" style="color:var(--green-mid)">Haz tu primera donación →</a></p>'; return; }
+  el.innerHTML = `<table>
+    <thead><tr><th>Campaña</th><th>Monto</th><th>Estado</th><th>Fecha</th></tr></thead>
+    <tbody>${items.map(d => `<tr>
+      <td>${d.campana}</td>
+      <td style="font-weight:600;color:var(--green-mid)">$${Number(d.monto).toLocaleString('es-MX')}</td>
+      <td><span class="badge ${d.estado==='completada'?'badge-green':'badge-amber'}">${d.estado}</span></td>
+      <td style="color:var(--text-muted)">${new Date(d.created_at).toLocaleDateString('es-MX')}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function renderProjects(todos, misPart) {
+  const misIds = misPart.map(p => p.id);
+  const grid = document.getElementById('proyectos-grid');
+  const stateMap = { en_progreso: { label: 'En progreso', cls: 'badge-green' }, completado: { label: 'Completado', cls: 'badge-blue' }, planeacion: { label: 'En planeación', cls: 'badge-amber' } };
+  grid.innerHTML = todos.map(p => {
+    const joined = misIds.includes(p.id);
+    const st = stateMap[p.estado] || { label: p.estado, cls: 'badge-green' };
+    return `<div class="proj-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem">
+        <span class="badge ${st.cls}">${st.label}</span>
+        <span style="font-size:0.75rem;color:var(--text-muted)">${p.categoria}</span>
+      </div>
+      <h3>${p.titulo}</h3>
+      <p>${p.descripcion}</p>
+      <div style="margin-bottom:0.75rem">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:0.4rem">
+          <span>Progreso</span><span>${p.progreso}%</span>
+        </div>
+        <div class="progress"><div class="progress-bar" style="width:${p.progreso}%"></div></div>
+      </div>
+      <div class="proj-card-footer">
+        ${joined
+          ? '<span class="badge badge-green">✓ Ya participas</span>'
+          : `<button class="btn btn-primary btn-sm" onclick="joinProject(${p.id},this)">Unirme →</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadCampaignsForModal() {
+  try {
+    const res = await fetch('/api/campanas?estado=activa');
+    const data = await res.json();
+    if (!data.ok) return;
+    const sel = document.getElementById('d-campana');
+    sel.innerHTML = data.campanas.map(c => `<option value="${c.id}">${c.titulo}</option>`).join('');
+  } catch(e) {}
+}
+
+// Tabs
+function showTab(name, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  return false;
+}
+
+// Donate Modal
+function openDonateModal() { document.getElementById('donate-modal').classList.add('open'); }
+function closeDonateModal() { document.getElementById('donate-modal').classList.remove('open'); }
+
+function selectAmount(v) {
+  document.getElementById('d-monto').value = v;
+  document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+}
+
+async function submitDonation() {
+  const campana_id = document.getElementById('d-campana').value;
+  const monto = parseFloat(document.getElementById('d-monto').value);
+  const mensaje = document.getElementById('d-mensaje').value;
+  const anonima = document.getElementById('d-anonima').checked;
+
+  if (!monto || monto < 10) { document.getElementById('modal-alert').innerHTML = '<div class="alert alert-error">El monto mínimo es $10</div>'; return; }
+
+  try {
+    const res = await fetch('/api/donar', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({campana_id, monto, mensaje, anonima}) });
+    const data = await res.json();
+    if (data.ok) {
+      closeDonateModal();
+      showToast(data.msg);
+      setTimeout(() => loadDashboard(), 1000);
+    } else { document.getElementById('modal-alert').innerHTML = `<div class="alert alert-error">${data.msg}</div>`; }
+  } catch(e) { document.getElementById('modal-alert').innerHTML = '<div class="alert alert-error">Error de conexión</div>'; }
+}
+
+async function joinProject(id, btn) {
+  btn.textContent = '...'; btn.disabled = true;
+  try {
+    const res = await fetch('/api/proyectos/unirse', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({proyecto_id: id}) });
+    const data = await res.json();
+    showToast(data.msg, !data.ok);
+    if (data.ok) setTimeout(() => loadDashboard(), 800);
+    else { btn.textContent = 'Unirme →'; btn.disabled = false; }
+  } catch(e) { btn.textContent = 'Unirme →'; btn.disabled = false; }
+}
+
+async function saveProfile() {
+  const nombre = document.getElementById('p-nombre').value.trim();
+  const telefono = document.getElementById('p-telefono').value.trim();
+  const ciudad = document.getElementById('p-ciudad').value.trim();
+  try {
+    const res = await fetch('/api/perfil', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({nombre, telefono, ciudad}) });
+    const data = await res.json();
+    document.getElementById('profile-alert').innerHTML = `<div class="alert alert-${data.ok?'success':'error'}">${data.msg}</div>`;
+    if (data.ok) setTimeout(() => loadDashboard(), 800);
+  } catch(e) {}
+}
+
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = '', 3500);
+}
+
+// Close modal on overlay click
+document.getElementById('donate-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeDonateModal();
+});
+
+loadDashboard();
+</script>
+</body>
+</html>
